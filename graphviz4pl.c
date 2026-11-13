@@ -184,14 +184,14 @@ messages(void)
 		 *            OUTPUT		*
 		 *******************************/
 
-static int
+static bool
 unify_point(term_t t, pointf p)
 { return PL_unify_term(t, PL_FUNCTOR, FUNCTOR_point2,
 			    PL_FLOAT, p.x,
 			    PL_FLOAT, p.y);
 }
 
-static int
+static bool
 unify_point_or_none(term_t t, int set, pointf p)
 { if ( set )
     return unify_point(t, p);
@@ -203,7 +203,7 @@ edges, the spline has more than one bezier; we use the first, as the
 pos attribute in the JSON output does.
 */
 
-static int
+static bool
 unify_route(term_t t, Agedge_t *e)
 { term_t av = PL_new_term_refs(4);
   splines *spl = ED_spl(e);
@@ -238,7 +238,7 @@ unify_route(term_t t, Agedge_t *e)
 	 PL_unify(t, av+0);
 }
 
-static int
+static bool
 unify_bb(term_t t, boxf bb)
 { return PL_unify_term(t, PL_FUNCTOR, FUNCTOR_bb4,
 			    PL_FLOAT, bb.LL.x, PL_FLOAT, bb.LL.y,
@@ -249,7 +249,7 @@ unify_bb(term_t t, boxf bb)
 clusters, outer clusters first.
 */
 
-static int
+static bool
 unify_clusters(term_t clusters, Agraph_t *g)
 { term_t head = PL_new_term_ref();
   term_t tmp  = PL_new_term_ref();
@@ -278,7 +278,7 @@ unify_clusters(term_t clusters, Agraph_t *g)
   return true;
 }
 
-static int
+static bool
 unify_layout(term_t t, Agraph_t *g)
 { term_t av    = PL_new_term_refs(4);
   term_t nodes = PL_copy_term_ref(av+1);
@@ -321,7 +321,7 @@ unify_layout(term_t t, Agraph_t *g)
 	   PL_unify(t, head) );
 }
 
-static int
+static bool
 graphviz_error(const char *engine, const char *what)
 { term_t ex;
 
@@ -392,7 +392,7 @@ dl_close(void *h)
 { FreeLibrary(h);
 }
 
-static int
+static bool
 dir_of(const void *addr, char *buf, size_t size)
 { HMODULE m;
   wchar_t wpath[PATH_MAX];
@@ -430,7 +430,7 @@ dl_close(void *h)
 { dlclose(h);
 }
 
-static int
+static bool
 dir_of(const void *addr, char *buf, size_t size)
 { Dl_info info;
   const char *sep;
@@ -516,7 +516,7 @@ load_plugins(void)
   return added;
 }
 
-static int
+static bool
 has_engine(const char *engine)
 { char **list;
   int count = 0;
@@ -538,7 +538,7 @@ has_engine(const char *engine)
 called with gv_mutex held, after gv_context().
 */
 
-static int
+static bool
 ensure_engine(const char *engine)
 { if ( has_engine(engine) )
     return true;
