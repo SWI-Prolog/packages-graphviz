@@ -217,22 +217,22 @@ unify_route(term_t t, Agedge_t *e)
     for(size_t i=0; i<bz->size; i++)
     { if ( !PL_unify_list(tail, head, tail) ||
 	   !unify_point(head, bz->list[i]) )
-	return FALSE;
+	return false;
     }
     if ( !PL_unify_nil(tail) ||
 	 !unify_point_or_none(av+1, bz->sflag, bz->sp) ||
 	 !unify_point_or_none(av+2, bz->eflag, bz->ep) )
-      return FALSE;
+      return false;
   } else
   { if ( !PL_unify_nil(av+0) ||
 	 !PL_unify_atom(av+1, ATOM_none) ||
 	 !PL_unify_atom(av+2, ATOM_none) )
-      return FALSE;
+      return false;
   }
 
   if ( !unify_point_or_none(av+3, lbl && lbl->set, lbl ? lbl->pos
 							: (pointf){0,0}) )
-    return FALSE;
+    return false;
 
   return PL_cons_functor_v(av+0, FUNCTOR_route4, av) &&
 	 PL_unify(t, av+0);
@@ -269,13 +269,13 @@ unify_clusters(term_t clusters, Agraph_t *g)
 	   !PL_get_arg(3, head, tmp) ||
 	   !unify_point_or_none(tmp, lbl && lbl->set,
 				lbl ? lbl->pos : (pointf){0,0}) )
-	return FALSE;
+	return false;
     }
     if ( !unify_clusters(clusters, sg) )
-      return FALSE;
+      return false;
   }
 
-  return TRUE;
+  return true;
 }
 
 static int
@@ -289,7 +289,7 @@ unify_layout(term_t t, Agraph_t *g)
   boxf bb      = GD_bb(g);
 
   if ( !unify_bb(av+0, bb) )
-    return FALSE;
+    return false;
 
   for(Agnode_t *n = agfstnode(g); n; n = agnxtnode(g, n))
   { if ( !PL_unify_list(nodes, head, nodes) ||
@@ -298,7 +298,7 @@ unify_layout(term_t t, Agraph_t *g)
 	 !PL_unify_chars(tmp, PL_ATOM|REP_UTF8, (size_t)-1, agnameof(n)) ||
 	 !PL_get_arg(2, head, tmp) ||
 	 !unify_point(tmp, ND_coord(n)) )
-      return FALSE;
+      return false;
 
     for(Agedge_t *e = agfstout(g, n); e; e = agnxtout(g, e))
     { char *id = agget(e, "id");
@@ -309,7 +309,7 @@ unify_layout(term_t t, Agraph_t *g)
 	   !PL_unify_chars(tmp, PL_ATOM|REP_UTF8, (size_t)-1, id ? id : "") ||
 	   !PL_get_arg(2, head, tmp) ||
 	   !unify_route(tmp, e) )
-	return FALSE;
+	return false;
     }
   }
 
@@ -407,10 +407,10 @@ dir_of(const void *addr, char *buf, size_t size)
 			   NULL, NULL) &&
        (sep = strrchr(buf, '\\')) )
   { *sep = 0;
-    return TRUE;
+    return true;
   }
 
-  return FALSE;
+  return false;
 }
 
 #else /*_WIN32*/
@@ -440,10 +440,10 @@ dir_of(const void *addr, char *buf, size_t size)
        (size_t)(sep-info.dli_fname) < size )
   { memcpy(buf, info.dli_fname, sep-info.dli_fname);
     buf[sep-info.dli_fname] = 0;
-    return TRUE;
+    return true;
   }
 
-  return FALSE;
+  return false;
 }
 
 #endif /*_WIN32*/
@@ -502,7 +502,7 @@ load_plugins(void)
 
     if ( p->tried )
       continue;
-    p->tried = TRUE;
+    p->tried = true;
     if ( (h = open_plugin(p)) &&
 	 (lib = dl_sym(h, p->symbol)) )
     { gvAddLibrary(gvc, lib);
@@ -520,12 +520,12 @@ static int
 has_engine(const char *engine)
 { char **list;
   int count = 0;
-  int found = FALSE;
+  int found = false;
 
   if ( (list = gvPluginList(gvc, "layout", &count)) )
   { for(int i=0; i<count; i++)
     { if ( strcmp(list[i], engine) == 0 )
-	found = TRUE;
+	found = true;
       free(list[i]);
     }
     free(list);
@@ -541,10 +541,10 @@ called with gv_mutex held, after gv_context().
 static int
 ensure_engine(const char *engine)
 { if ( has_engine(engine) )
-    return TRUE;
+    return true;
   if ( load_plugins() > 0 )
     return has_engine(engine);
-  return FALSE;
+  return false;
 }
 
 /** engines(-Engines)
@@ -556,7 +556,7 @@ pl_graphviz_engines(term_t Engines)
   term_t head = PL_new_term_ref();
   char **list = NULL;
   int count = 0;
-  int rc = TRUE;
+  int rc = true;
 
   pthread_mutex_lock(&gv_mutex);
   clear_messages();
@@ -587,7 +587,7 @@ pl_graphviz_has_engine(term_t Engine)
 
   if ( !PL_get_chars(Engine, &engine, CVT_ATOM|CVT_STRING|CVT_EXCEPTION|
 				      REP_UTF8) )
-    return FALSE;
+    return false;
 
   pthread_mutex_lock(&gv_mutex);
   clear_messages();
@@ -605,14 +605,14 @@ pl_graphviz_layout_dot(term_t Engine, term_t Dot, term_t Layout,
 		       term_t Messages)
 { char *engine, *dot;
   Agraph_t *g = NULL;
-  int rc = FALSE;
-  int laid_out = FALSE;
+  int rc = false;
+  int laid_out = false;
 
   if ( !PL_get_chars(Engine, &engine, CVT_ATOM|CVT_STRING|CVT_EXCEPTION|
 				      REP_UTF8) ||
        !PL_get_chars(Dot, &dot, CVT_ATOM|CVT_STRING|CVT_LIST|CVT_EXCEPTION|
 				REP_UTF8|BUF_MALLOC) )
-    return FALSE;
+    return false;
 
   pthread_mutex_lock(&gv_mutex);
   clear_messages();
@@ -630,7 +630,7 @@ pl_graphviz_layout_dot(term_t Engine, term_t Dot, term_t Layout,
   { rc = graphviz_error(engine, "layout");
     goto out;
   }
-  laid_out = TRUE;
+  laid_out = true;
 
   rc = ( unify_layout(Layout, g) &&
 	 PL_unify_chars(Messages, PL_STRING|REP_UTF8, (size_t)-1,
