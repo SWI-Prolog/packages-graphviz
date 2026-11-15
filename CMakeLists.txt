@@ -32,7 +32,15 @@ if(WIN32)
     endif()
   endif()
 else()
+# The dot plugin is only linked if it is next to libgvc.  Plugins in
+# graphviz's private plugin directory are not on the search path of the
+# dynamic linker, and the build RPATH is dropped on installation.
+  get_filename_component(gvc_dir ${GRAPHVIZ_GVC_LIBRARY} DIRECTORY)
+  if(GRAPHVIZ_DOT_LAYOUT_LIBRARY)
+    get_filename_component(dot_dir ${GRAPHVIZ_DOT_LAYOUT_LIBRARY} DIRECTORY)
+  endif()
   if(GRAPHVIZ_DOT_LAYOUT_LIBRARY AND
+     dot_dir STREQUAL gvc_dir AND
      NOT GRAPHVIZ_DOT_LAYOUT_LIBRARY MATCHES "\\.so\\.[0-9]+$")
     set(HAVE_GVPLUGIN_DOT_LAYOUT 1)
     list(APPEND GRAPHVIZ_LIBS ${GRAPHVIZ_DOT_LAYOUT_LIBRARY})
@@ -45,12 +53,17 @@ else()
 endif()
 
 # The plugins that are opened at runtime are found by the name of the
-# file the link points at, as an installation holds that file.
+# file the link points at, as an installation holds that file.  For an
+# ELF library we use its soname (libX.so.N rather than libX.so.N.M.P),
+# so that the name remains valid after a compatible graphviz update.
 set(GRAPHVIZ_RUNTIME_PLUGINS)
 foreach(plugin DOT_LAYOUT NEATO_LAYOUT)
   if(GVPLUGIN_${plugin}_PATH)
     get_filename_component(real ${GVPLUGIN_${plugin}_PATH} REALPATH)
     get_filename_component(GVPLUGIN_${plugin}_NAME ${real} NAME)
+    if(GVPLUGIN_${plugin}_NAME MATCHES "^(.*\\.so\\.[0-9]+)\\.[0-9.]+$")
+      set(GVPLUGIN_${plugin}_NAME ${CMAKE_MATCH_1})
+    endif()
     list(APPEND GRAPHVIZ_RUNTIME_PLUGINS ${real})
   endif()
 endforeach()
