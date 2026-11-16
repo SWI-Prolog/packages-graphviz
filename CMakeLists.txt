@@ -88,6 +88,7 @@ swipl_plugin(
     graphviz
     MODULE graphviz4pl
     C_SOURCES graphviz4pl.c
+    THREADED
     C_LIBS ${GRAPHVIZ_LIBS}
     C_INCLUDE_DIR ${GRAPHVIZ_INCLUDE_DIR}
     PL_LIBS graphviz.pl)
