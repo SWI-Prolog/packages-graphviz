@@ -9,6 +9,20 @@ if(GRAPHVIZ_FOUND)
 include(CheckIncludeFile)
 check_include_file(dlfcn.h HAVE_DLFCN_H)
 
+# Older Graphviz versions (e.g., 2.42 on Ubuntu 24.04) have an unused
+# fourth argument to gvPluginList()
+include(CheckCSourceCompiles)
+set(CMAKE_REQUIRED_INCLUDES ${GRAPHVIZ_INCLUDE_DIR})
+set(CMAKE_REQUIRED_LIBRARIES ${GRAPHVIZ_GVC_LIBRARY})
+check_c_source_compiles("
+#include <gvc.h>
+int main(void)
+{ int sz;
+  return gvPluginList(NULL, \"layout\", &sz) != NULL;
+}" HAVE_GVPLUGINLIST_3)
+unset(CMAKE_REQUIRED_INCLUDES)
+unset(CMAKE_REQUIRED_LIBRARIES)
+
 # The dot layout plugin is linked if it can be.  Otherwise it is opened
 # at runtime, as are the other layout plugins.
 set(GRAPHVIZ_LIBS ${GRAPHVIZ_LIBRARIES})

@@ -54,6 +54,10 @@
 #include <limits.h>
 #include <stdlib.h>
 
+#ifndef HAVE_GVPLUGINLIST_3		/* old Graphviz */
+#define gvPluginList(gvc, kind, sz) gvPluginList(gvc, kind, sz, NULL)
+#endif
+
 /* Lay out a graph using the graphviz libraries.
 
 Only the layout part of graphviz is used: no renderer and no text
