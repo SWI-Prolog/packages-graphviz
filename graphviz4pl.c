@@ -250,7 +250,11 @@ unify_bb(term_t t, boxf bb)
 }
 
 /* Add cluster(Name, BB, Label) for the clusters below g to the list
-clusters, outer clusters first.
+clusters, outer clusters first.  Only clusters the engine laid out
+have layout data (an Agraphinfo_t record); engines such as nop2 leave
+clusters alone and GD_*() on them would read beyond the subgraph's
+attribute record.  aggetrec() moves the record to the front, where
+the GD_*() macros look.
 */
 
 static bool
@@ -261,7 +265,8 @@ unify_clusters(term_t clusters, Agraph_t *g)
   for(Agraph_t *sg = agfstsubg(g); sg; sg = agnxtsubg(sg))
   { const char *name = agnameof(sg);
 
-    if ( strncmp(name, "cluster", 7) == 0 )
+    if ( strncmp(name, "cluster", 7) == 0 &&
+	 aggetrec(sg, "Agraphinfo_t", true) )
     { textlabel_t *lbl = GD_label(sg);
 
       if ( !PL_unify_list(clusters, head, clusters) ||
